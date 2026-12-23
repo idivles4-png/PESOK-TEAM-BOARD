@@ -1,0 +1,23 @@
+name: A-01 dispatcher smoke test
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  dispatch-smoke:
+    if: startsWith(github.event.issue.title, '[A01-TEST]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record automatic event reception
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue_number = context.issue.number;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number,
+              body: 'A-01 DISPATCH EVENT RECEIVED: автоматический GitHub Actions обработчик получил событие открытия тестовой задачи. Это НЕ запуск ИИ-агента и НЕ подтверждение полного конвейера. Run ID: ' + context.runId
+            });
